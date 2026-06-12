@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applied Math Quizzes - Models 3-10</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
+.top-bar{background:#1a1a2e;color:#fff;padding:14px 20px;text-align:center;font-size:17px;font-weight:bold;letter-spacing:.5px}
+.tabs-container{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0;background:#fff;border-bottom:2px solid #ddd;position:sticky;top:0;z-index:100}
+.tab-btn{padding:8px 18px;border:2px solid #ccc;border-bottom:none;border-radius:6px 6px 0 0;background:#f0f0f0;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
+.tab-btn:hover{background:#e0e0e0}
+.tab-btn.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.exam-panel{display:none;padding:20px;max-width:780px;margin:0 auto}
+.exam-panel.active{display:block}
+.exam-header{background:#1a1a2e;color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.exam-header h2{font-size:16px;font-weight:600}
+.exam-header span{font-size:13px;opacity:.85}
+.progress-bar{width:100%;height:5px;background:#ddd;border-radius:3px;margin-bottom:18px;overflow:hidden}
+.progress-fill{height:100%;background:#27ae60;border-radius:3px;transition:width .3s}
+.q-card{background:#fff;border:1.5px solid #e0e0e0;border-radius:10px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.q-card.selected{border-color:#2980b9}
+.q-card.done{border-color:#bbb}
+.q-meta{font-size:11px;color:#888;margin-bottom:6px;display:flex;justify-content:space-between}
+.q-text{font-size:13.5px;color:#222;line-height:1.6;margin-bottom:12px}
+.options{display:grid;gap:7px}
+.opt{width:100%;text-align:left;padding:9px 13px;border:1.5px solid #ddd;border-radius:7px;background:#fff;color:#222;font-size:13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px}
+.opt:hover:not(:disabled){background:#eaf3fb;border-color:#2980b9}
+.opt.chosen{background:#d6eaf8;border-color:#2980b9;color:#1a5276}
+.opt.correct{background:#d5f5e3;border-color:#27ae60;color:#1a6636}
+.opt.wrong{background:#fdecea;border-color:#c0392b;color:#922b21}
+.opt:disabled{cursor:default}
+.opt-lbl{font-weight:700;min-width:16px;font-size:12px}
+.submit-area{text-align:center;margin:20px 0}
+.submit-btn{padding:11px 36px;background:#1a1a2e;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.submit-btn:hover{opacity:.85}
+.ans-note{font-size:12px;color:#666;margin-top:7px}
+.result-box{display:none;background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:22px;text-align:center;margin-top:16px}
+.result-box h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.result-box p{font-size:13px;color:#555;margin-bottom:14px}
+.result-box .score-big{font-size:32px;font-weight:800;color:#1a1a2e;margin-bottom:6px}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.result-btns button{padding:9px 22px;border:1.5px solid #ccc;border-radius:7px;background:#f5f5f5;color:#222;font-size:13px;cursor:pointer;font-weight:600}
+.result-btns button:hover{background:#e0e0e0}
+.result-btns button.primary{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+</style>
+</head>
+<body>
+
+<div class="top-bar">&#127466;&#127468; Applied Mathematics — Models 3 to 10 &nbsp;|&nbsp; &#1585;&#1610;&#1575;&#1590;&#1610;&#1575;&#1578; &#1578;&#1591;&#1576;&#1610;&#1602;&#1610;&#1577; 2026</div>
+
+<div class="tabs-container" id="tabs"></div>
+
+<div id="panels"></div>
+
+<script>
+const EXAMS = [
+  {id:3, title:"Model 3", qs:[
+    {n:1,m:1,t:"F1=5i+4j, F2=-2j, F3=(2√2, 3π/4) at A(3,-1), B(3,4), C(1,0). Perpendicular from origin to resultant line = ?",o:["1.2","1.4","1.6","2.6"],a:3},
+    {n:2,m:1,t:"Light rod AB horizontal equilibrium. Parallel forces: 8N up at A, K down at C, 4N down at D, F up at left. k=?, F=?",o:["k=4N, F=6N","k=10N, F=6N","k=6N, F=6N","k=12N, F=8N"],a:1},
+    {n:3,m:1,t:"Square ABCD side 10cm. Couple (5√2, 5√2 gm.wt) ≡ couple (F, F). F = ?",o:["10","12","10√2","15"],a:0},
+    {n:4,m:1,t:"v = 3t² − 2t m/sec. Acceleration at t = 3 sec = ?",o:["10","14","16","20"],a:2},
+    {n:5,m:1,t:"Variable mass m=(4t+1)kg, constant velocity, 24m in 3s. Force = ?",o:["24","28","32","40"],a:2},
+    {n:6,m:1,t:"Uniform rod AB, 10m, weight W. Strings at ends + 20 kg.wt up at C. T_A = 2T_B. W = ?",o:["36","56","65","63"],a:1},
+    {n:7,m:1,t:"AB=HE=2cm, DH=3cm, BC=9cm, AE=10cm. Forces as shown. Resultant couple moment = ?",o:["64","72","48","24"],a:3},
+    {n:8,m:1,t:"v-t graph: v=8 m/s at t=0, linear to 0 at t=4. Position after 3 sec = ?",o:["10","15","18","20"],a:1},
+    {n:9,m:1,t:"Balance in lift: reading 90 kg.wt ascending with 2a, reading 60 kg.wt descending with a. m=? a=?",o:["m=70kg, a=1.4","m=60kg, a=2.45","m=63kg, a=2.1","m=80kg, a=0.61"],a:0},
+    {n:10,m:1,t:"F = (1 + tan²s)·e^(tan s). Work from s=0 to s=π/4 = ?",o:["2e","e+1","2e−1","e−1"],a:3},
+    {n:11,m:2,t:"Regular hexagon ABCDHE. Forces as shown, equilibrium. F = ? (Newton)",o:["1","2","3","4"],a:1},
+    {n:12,m:2,t:"F=5i+4j, r=(t²−3)i+(3t+1)j. Change in potential energy from t=0 to t=2 = ?",o:["−33","−32","−44","−48"],a:2},
+    {n:13,m:2,t:"△ABC, AD bisects ∠BAC. AB=6, AC=9, M_B=8, M_D=10 N.cm. M_C = ?",o:["10","11","12","13"],a:3},
+    {n:14,m:2,t:"F1=3i−2j at A(2,4), F2=i+5j at B(3,2), F3=−2i+j at C(2,0). Line of action of resultant = ?",o:["4x − 2y + 1 = 0","4x + 2y = 1","2x − 4y = 1","x − 2y = 1"],a:0},
+    {n:15,m:2,t:"S-t curve in ]0,8[: shape changes concavity at t=4. Motion is?",o:["Always acceleration","Always deceleration","Accel ]0,4[ then decel ]4,8[","Accel ]4,8[ then decel ]0,4["],a:3},
+    {n:16,m:2,t:"Force 14 kg.wt for 1/4 sec. Velocity from 3 m/s to 36 km/h. m = ?",o:["3.5","4.7","4.9","5.2"],a:2},
+    {n:17,m:2,t:"Ladder 4m, 20 kg.wt, angle 45°, µ=3/5. Max distance boy (40 kg.wt) can climb = ?",o:["2","2.4","2.6","2.8"],a:1},
+    {n:18,m:2,t:"F=√(9−(s−3)²), mass 2π kg, KE at end=8.5π J. Initial velocity = ?",o:["2","2.4","3","3.8"],a:0},
+    {n:19,m:2,t:"[Essay] Circle r=10cm. BD tangent at B. AB=15, AC=8. Forces 3, 7, 10, 8 N. ΣMoments about A = ?",o:["60 N.cm","80 N.cm","100 N.cm","120 N.cm"],a:0},
+    {n:20,m:2,t:"[Essay] Ball 2kg, v=3 m/s up smooth incline. Rests at B. 3AC=2BC. KE at C = ?",o:["3.6 J","5.4 J","7.2 J","9 J"],a:1}
+  ]},
+  {id:4, title:"Model 4", qs:[
+    {n:1,m:1,t:"F1=2i+4j, F2=i−2j, F3=−3i+4j at (3,1). Perpendicular from (2,−3) to resultant = ?",o:["4","3","2","1"],a:0},
+    {n:2,m:1,t:"Parallel forces equilibrium. F up at B, 50N down, 30N down at A. BC=6cm. AC = ?",o:["5","7","8","10"],a:0},
+    {n:3,m:1,t:"Couple (30,30)N dist l ≡ (20,20)N. New distance = ?",o:["l/2","3l/2","2l/3","l/3"],a:1},
+    {n:4,m:1,t:"v = (3t⁴) m/sec. Acceleration = ?",o:["12v/t","4v/t","4v²","12v/t²"],a:0},
+    {n:5,m:1,t:"Mass m=(t+2)kg, constant velocity 36 km/h. Force F = ?",o:["20","13","10","5"],a:2},
+    {n:6,m:1,t:"Uniform beam 6m, weight 60 kg.wt. Support 1m from A, 2m from B. Reaction near A = ?",o:["15","20","25","30"],a:2},
+    {n:7,m:1,t:"Couples (5,5)N and (9,9)N coplanar. Resultant couple = ?",o:["29","27","20","11"],a:1},
+    {n:8,m:1,t:"a=(6t²−2) m/sec². From rest. Displacement in [0,4] = ?",o:["114","113","112","111"],a:0},
+    {n:9,m:1,t:"Masses 5gm, 3gm on pulley from rest, same level. Vertical distance after 1 sec = ?",o:["122.5 cm","120 cm","24.5 cm","245 cm"],a:2},
+    {n:10,m:1,t:"F = S² − 2S (Newton). Work from S=1 to S=7 = ?",o:["35","65","66","33"],a:1},
+    {n:11,m:2,t:"Rhombus ABCD. Two forces (10,10)N form couple. Force F for equilibrium = ?",o:["20","20sinθ","10","20cosθ"],a:3},
+    {n:12,m:2,t:"Crane: F=50i+60j N, S=4i+3j m. Change in KE = ?",o:["390","380","90","20"],a:0},
+    {n:13,m:2,t:"F=3i+5j at A(2,1). Line of action parallel to CB, C(0,1). Moment about B = ?",o:["6","7","8","10"],a:2},
+    {n:14,m:2,t:"F1=3i+aj at (1,2), F2=bi+2j at (3,3), F3=4i+2aj at (3,1). Resultant through (2,2). b−a = ?",o:["6","7","9","4"],a:0},
+    {n:15,m:2,t:"v-S curve: linear from (0,0) to (4,6). Acceleration at S=4m = ?",o:["9","24","12","50"],a:0},
+    {n:16,m:2,t:"5kg, velocity from 36 to 72 km/h in 1/5 sec. Force = ?",o:["175","250","125","50"],a:1},
+    {n:17,m:2,t:"Ladder 20 kg.wt, smooth wall, rough ground, 30°, about to slide. Friction force = ?",o:["10","20","10√3","20√3"],a:0},
+    {n:18,m:2,t:"90N on 20kg, velocity from 12 to 15 m/s. Distance = ?",o:["9 m","15 m","12 m","8 m"],a:0},
+    {n:19,m:2,t:"[Essay] Isosceles trapezium: AB=DC=5, BC=15, AD=9. Forces 5,9,3,4N. ΣMoments about D = ?",o:["45 N.cm","60 N.cm","75 N.cm","90 N.cm"],a:1},
+    {n:20,m:2,t:"[Essay] 20kg, v=7 m/s up smooth incline at 30°. PE after 2 sec = ?",o:["196 J","245 J","294 J","392 J"],a:2}
+  ]},
+  {id:5, title:"Model 5", qs:[
+    {n:1,m:1,t:"F=3i+4j at (2,3). Perpendicular from (−1,3) to line of action = ?",o:["1.2","1.8","2.4","4.8"],a:2},
+    {n:2,m:1,t:"Parallel forces F↑, 5↓, K↓, 7↑ in equilibrium. K−F = ?",o:["1","2","3","4"],a:1},
+    {n:3,m:1,t:"Square ABCD, 8cm. Couple(F,F)∥BD ≡ Couple(20,20). F = ?",o:["5√2","10√2","15√2","20√2"],a:1},
+    {n:4,m:1,t:"v = (t²−6t+5)c m/s. Acceleration after 5 sec = ?",o:["3","4","5","6"],a:1},
+    {n:5,m:1,t:"m=(2t+5)kg, uniform velocity 49 m/s. Force = ?",o:["28","49","70","98"],a:3},
+    {n:6,m:1,t:"Rectangle ABCD, AB=3cm. Forces 6,8,6,8N, equilibrium. AD = ?",o:["3","4","5","6"],a:1},
+    {n:7,m:1,t:"Rhombus ABCD side 4cm, BD=AB. Forces form couple. Moment = ?",o:["10√3","15√3","20√3","25√3"],a:1},
+    {n:8,m:1,t:"v=(3t²+2t)c m/s. Displacement in [3,6] = ?",o:["−216","−87","87","216"],a:3},
+    {n:9,m:1,t:"Man 70 kg.wt in lift going up, a=1.4 m/s². Pressure on floor = ?",o:["70","80","686","784"],a:1},
+    {n:10,m:1,t:"F=3x²−2x. Work from x=2 to x=5 = ?",o:["57","73","96","104"],a:2},
+    {n:11,m:2,t:"Rod AB 100cm. Forces: 3N↑ at B, 8N↗60° at D, 8N↗60° at mid C, 3N↓ at A. CD = ?",o:["10√3","15√3","20√3","25√3"],a:1},
+    {n:12,m:2,t:"F=3i−4j. Body moves A(1,3) to B(7,3). Change in PE = ?",o:["−24","−18","18","24"],a:0},
+    {n:13,m:2,t:"Rectangle. Force through center. M_A=−6k̂. M_C = ?",o:["−6","−3","3","6"],a:3},
+    {n:14,m:2,t:"F1=3i+4j, F2=i−2j, F3=−3i+4j at A(2,3). Moment of resultant about B(1,1) = ?",o:["−13","−4","4","13"],a:3},
+    {n:15,m:2,t:"v-t: 30 cm/s from t=0 to 4, drops to −30 at t=8. Displacement after 8 sec = ?",o:["−120 cm","0","60 cm","120 cm"],a:1},
+    {n:16,m:2,t:"10kg smooth plane, F=40N horizontal. Velocity after 5 sec = ?",o:["10","20","30","40"],a:1},
+    {n:17,m:2,t:"Ladder smooth wall, rough ground, 45°, about to slide. µ = ?",o:["√2/2","1/2","2/3","√2"],a:1},
+    {n:18,m:2,t:"F-S graph (trapezoid shape, max 20N). ΔKE at S=10m = ?",o:["110 J","115 J","120 J","125 J"],a:1},
+    {n:19,m:2,t:"[Essay] Right △ at B, AB=3, BC=8 cm. M_A=0, M_C=−M_B=60k̂. ||F|| = ?",o:["6 N","8 N","10 N","12 N"],a:2},
+    {n:20,m:2,t:"[Essay] Body at top of smooth inclined plane, height 10m. Velocity at bottom = ?",o:["7√2 m/s","14 m/s","10√2 m/s","10 m/s"],a:0}
+  ]},
+  {id:6, title:"Model 6", qs:[
+    {n:1,m:1,t:"Particle from origin, v₀=4 cm/s, a=(5t−1) cm/s². Velocity after 2 sec = ?",o:["16","12","10","8"],a:0},
+    {n:2,m:1,t:"Mass (2t+3)kg, s=5/2·t²+3t meters. Force = ?",o:["20t+21","20t+9","10t+21","10t+9"],a:0},
+    {n:3,m:1,t:"F1=3i−2j, F2=(3,4) at A(5,−1). ΣMoments about B(0,4) = ?",o:["10","30","40","50"],a:2},
+    {n:4,m:1,t:"F1=40N at A, F2 at B. Resultant 15N, 80cm from B. AB = ?",o:["110","80","45","30"],a:0},
+    {n:5,m:1,t:"Rhombus side 10cm, ∠CBA=60°. Forces F,25,F,25N along AB,CB,CD,AD. Couple moment=25√3. F=?",o:["20","20√3","10√3","10"],a:3},
+    {n:6,m:1,t:"Lift decelerating upward. Body 35kg, balance reads 30 kg.wt. a = ?",o:["1.4","9.8","−1.4","−9.8"],a:0},
+    {n:7,m:1,t:"Masses 5m and 2m on pulley. Gap 80cm, 2m below. Velocity when same level = ?",o:["42","40√21","21√2","336"],a:1},
+    {n:8,m:1,t:"F=4i+mj at A(−2,3). Line bisects BC, B(−1,5), C(1,2). m = ?",o:["6","5","3","1"],a:2},
+    {n:9,m:1,t:"Rod 40cm, weight 4.8 kg.wt. Hinge at end. Couple 48 kg.wt.cm. Angle to vertical = ?",o:["30° or 150°","45° or 135°","60° or 120°","75° or 105°"],a:2},
+    {n:10,m:1,t:"v=5/(4+r). Acceleration when r=1 = ?",o:["1/5","2/5","−1/5","−2/5"],a:3},
+    {n:11,m:2,t:"Force 25√2 kg.wt at A. AC=5cm, BC=10cm, angle 45°. Moment about B = ?",o:["400","375","250","125"],a:1},
+    {n:12,m:2,t:"Like parallel forces 3F at A, 5F at B. 5F moves 16cm in dir AB. Resultant moves = ?",o:["4","6","8","10"],a:3},
+    {n:13,m:2,t:"Rod AD 6cm. Forces 20N 30° at B, 20N 30° at A, F up at D. F = ?",o:["12.5","25","25.5","35"],a:1},
+    {n:14,m:2,t:"F-S graph: F=5 from S=0–4, drops to 0 at S=6. Work from S=0 to S=4 = ?",o:["10","15","20","25"],a:2},
+    {n:15,m:2,t:"Uniform ladder. tanθ=3/2. µ when about to slide = ?",o:["2/5","2/3","1/5","1/3"],a:3},
+    {n:16,m:2,t:"Body 300g, height 1m inclined, work against resistance=1.59J. Speed at base = ?",o:["2","3","4","9"],a:0},
+    {n:17,m:2,t:"F=2i+5j, 1kg body, s=4t²i+3tj m. Power at t=2 sec = ?",o:["47","32","17","15"],a:0},
+    {n:18,m:2,t:"F-t curve: rises linearly 0 to 5N at t=2, constant to t=5. Impulse during first second = ?",o:["1/5","3/5","5/4","1/3"],a:2},
+    {n:19,m:2,t:"[Essay] Non-uniform rod 120cm. With 1N at B & 16N at A: balance at 30cm from A. With 8N at A: balance at 40cm from A. Find W and position.",o:["W=3N, 50cm from A","W=4N, 46cm from A","W=5N, 42cm from A","W=6N, 40cm from A"],a:1},
+    {n:20,m:2,t:"[Essay] Body 500g, 20m above ground. Falls. KE when 5m above ground = ?",o:["49 J","73.5 J","58.8 J","68.6 J"],a:1}
+  ]},
+  {id:7, title:"Model 7", qs:[
+    {n:1,m:1,t:"Force 25N (slope 3/4). From figure: 10cm horiz + 6cm vert from A. Moment about A = ?",o:["20","380","390","0.2"],a:2},
+    {n:2,m:1,t:"Forces 10N, 10N ∥ BD and 12N, 12N as shown. Equilibrium. CD = ?",o:["10","6","8","12"],a:2},
+    {n:3,m:1,t:"Line of action of F=ki−8j passes through A(3,9) and B(0,5). k = ?",o:["6","−6","8","−8"],a:0},
+    {n:4,m:1,t:"v = r³ − 16. Acceleration at v=11 m/s = ?",o:["1","27","363","297"],a:3},
+    {n:5,m:1,t:"Body 1000g, v=(2t+5) m/s, mass increases 0.6 kg/s. Force = ?",o:["2.4t+2003","1.2t+2000","1.2t+2","2.4t+5"],a:2},
+    {n:6,m:1,t:"Parallel forces 4N and FN. Resultant line is AD. F = ?",o:["6","2.25","5","6.25"],a:0},
+    {n:7,m:1,t:"Regular hexagon ABCDEO, center M. Forces F, 2F, 4F parallel. Line of resultant = ?",o:["BE","OA","CD","XY"],a:3},
+    {n:8,m:1,t:"a=1/(1+r), from rest. v² = ?",o:["ln(1+r)²","ln(r²+1)","½ln(r+1)","ln(r+1)"],a:0},
+    {n:9,m:1,t:"Body 80kg in lift, a=(4t−t²) m/s². Maximum pressure on floor = ?",o:["1176","464","1104","2704.8"],a:0},
+    {n:10,m:1,t:"Car 1200kg, KE=75000 kg.wt.m after 8 sec. Average power = ?",o:["122 hp","250 hp","125 hp","1225 hp"],a:2},
+    {n:11,m:2,t:"Parallel forces 8N↑, 9N↑, 6N↓, 8N↓ on rod 30cm. Resultant M is in segment?",o:["CD","BC","CD→","←BA"],a:1},
+    {n:12,m:2,t:"Body descends incline 30°, resistance=W/4, KE at end=98J. PE at top = ?",o:["196m J","196 J","98 J","98m J"],a:1},
+    {n:13,m:2,t:"Trapezium ABCD: AB=AD=CD=10, BC=20. Forces 20,30,30,50N. ΣMoments about B = ?",o:["−400√3","−100√3","−200√3","−300√3"],a:2},
+    {n:14,m:2,t:"Uniform rod 30N, hinge at A. Couple 300√3 N.cm, rod at 60° to wall. Length = ?",o:["20 cm","40 cm","20√3 cm","40√3 cm"],a:1},
+    {n:15,m:2,t:"Particle A: v=(10t+3t²). Particle B from B: a=0.6t. Meet after 5 sec. AB = ?",o:["262.5 m","130 m","255 m","1000 m"],a:0},
+    {n:16,m:2,t:"F=20+(t+k)³. Impulse during 3rd second = 187.75 N.sec. k = ?",o:["5","2","4","3"],a:1},
+    {n:17,m:2,t:"Rod AB 48N, 50cm. A on rough ground, C on smooth support. CB=10cm, height=20cm. Reaction at C = ?",o:["24","15√3","38.4","12√3"],a:2},
+    {n:18,m:2,t:"DB=DC. Body 96N from A (height 12m) toward D. PE at centroid of △ABC = ?",o:["348","768","7526.5","3763.5"],a:1},
+    {n:19,m:2,t:"[Essay] Triangle AB=24, BC=28, AC=32 cm. Forces 12, 14, 16N. Couple moment = ?",o:["200 N.cm","336 N.cm","448 N.cm","560 N.cm"],a:1},
+    {n:20,m:2,t:"[Essay] F-S curve in [0,40]: 100N from S=10 to 30. ΔKE in [10,35] = ?",o:["1500 J","2500 J","2000 J","3000 J"],a:2}
+  ]},
+  {id:8, title:"Model 8", qs:[
+    {n:1,m:1,t:"s=100t+200e^(−t/5). Acceleration when v=80 m/s = ?",o:["2ln5","5ln2","2","4"],a:2},
+    {n:2,m:1,t:"1kg, v₀=2 m/s, F=2s+5. Speed at S=1m = ?",o:["1","2","3","4"],a:2},
+    {n:3,m:1,t:"Force 2√5 N from A(0,0) to B(1,2). Moment about O = ?",o:["4k̂","−4k̂","6√2k̂","−6√2k̂"],a:0},
+    {n:4,m:1,t:"Unlike parallel F and 3F. Resultant 7cm from larger force. Distance between them = ?",o:["7","14","21","28"],a:2},
+    {n:5,m:1,t:"Rod AD: AB=BC=CD. F↑ at D, 9↓ at C, 9↓ at B, F↓ at A. F = ?",o:["3","6","9","12"],a:1},
+    {n:6,m:1,t:"Spring balance on lift ceiling. Reading 17 ascending 1.5a, reading 16 descending a. Mass = ?",o:["14","15","16.5","10"],a:1},
+    {n:7,m:1,t:"Masses 4m and 3m on pulley, same level. Vertical distance after 2 sec = ?",o:["2.8","9.8","5.6","19.6"],a:2},
+    {n:8,m:1,t:"F=3i+2j. Moment about O=15k̂. Intersection with y-axis = ?",o:["(0,5)","(0,15)","(0,−5)","(0,−15)"],a:2},
+    {n:9,m:1,t:"Square plate ABCD, 6cm, 200 gm.wt. Suspended from A. Couple 300√2 gm.wt.cm. Angle of AC to vertical = ?",o:["60° or 120°","30° or 150°","45° or 135°","90°"],a:2},
+    {n:10,m:1,t:"v-t graph: rises to 3 at t=4, drops to −3 at t=7. Ratio displacement:distance in first 7 sec = ?",o:["3:7","7:3","7:4","4:7"],a:0},
+    {n:11,m:2,t:"Equilateral △ABC, M centroid. F1 along CA, F2 along CB, F3 along AB. ΣMoments_M=0. F3=?",o:["F1+F2","F1−F2","(1/6)√3(F1+F2)","(1/6)√3(F1−F2)"],a:0},
+    {n:12,m:2,t:"Board AB 5m, 100 kg.wt. Supports at A and C (AC=3m). Child 50 kg.wt from A. Max distance = ?",o:["1 m","2 m","3 m","4 m"],a:1},
+    {n:13,m:2,t:"Light rod AB. AC=DB. Forces T, F, 20N shown at 150°. T+F = ?",o:["30","40","60","80"],a:1},
+    {n:14,m:2,t:"F=3s²−2s+1. Work from s=1 to s=3 = ?",o:["9","12","20","24"],a:2},
+    {n:15,m:2,t:"Uniform rod 20N, 60cm. A rough, C smooth support 25cm high. Slides at 30°. Reaction at C = ?",o:["3√3","6√3","6","12"],a:1},
+    {n:16,m:2,t:"F-S graph: linear 2.5→22.5 over 10m. Body 2kg, v₀=10 m/s. Speed at S=10m = ?",o:["10","15","20","25"],a:2},
+    {n:17,m:2,t:"Power P=(6t−t²/20) hp, t∈[0,120]. Maximum power = ?",o:["100","120","180","240"],a:2},
+    {n:18,m:2,t:"Body 2.5kg, v=4i m/s. Force F=2i+3j for 5 sec. Final speed = ?",o:["8","6","10","14"],a:2},
+    {n:19,m:2,t:"[Essay] Light rod: 4N↓ at B, 6N↓ at C, 7N↓ at A, F↑ at D. BC=CD=2m. Find x and F.",o:["x=1m, F=8N","x=2m, F=9N","x=1m, F=9N","x=2m, F=8N"],a:0},
+    {n:20,m:2,t:"[Essay] Body from A (4m high) slides smooth AB, then rough BC (10m), µ=1/2. Max distance on horizontal = ?",o:["4 m","6 m","8 m","10 m"],a:2}
+  ]},
+  {id:9, title:"Model 9", qs:[
+    {n:1,m:1,t:"Tower 64m. r=80t−kt². Hits ground at v=96 m/s. k = ?",o:["8","11","16","22"],a:0},
+    {n:2,m:1,t:"3kg from rest, F=3r²+9 N. Velocity when s=3 = ?",o:["3","6","9","12"],a:1},
+    {n:3,m:1,t:"F=10√2 at (3,2), direction 45° to x-axis. Moment about O = ?",o:["10","20","−10","−20"],a:3},
+    {n:4,m:1,t:"Unlike parallel 5F at A, 2F at B. Resultant at C. AC:AB = ?",o:["3:2","2:3","5:3","5:2"],a:1},
+    {n:5,m:1,t:"Trapezium ABCD: AB=12, BC=23, AD=14. System equilibrium. F = ?",o:["2","3","5","4"],a:3},
+    {n:6,m:1,t:"Soldier descends rope. Max tension = 3/4 weight. Min deceleration = ?",o:["g/5","3g/4","g/3","g/4"],a:3},
+    {n:7,m:1,t:"Masses 2m and 3m on pulley, same level. Tension in string = ?",o:["7mg/8","8mg/3","5mg/12","12mg/5"],a:3},
+    {n:8,m:1,t:"F1, F2, F3=2i+j at (0,3),(2,5),(4,7) equilibrium. F2 = ?",o:["−4i−2j","4i+2j","2i+j","−2i−j"],a:0},
+    {n:9,m:1,t:"Square lamina 80cm, 250 gm.wt. Suspended from A, couple 5000√2 gm.wt.cm. Angle = ?",o:["90°","45°","30°","60°"],a:1},
+    {n:10,m:1,t:"a=2t+2. Ratio v(4)/v₀=7:1. Velocity after 5 sec = ?",o:["13","12","36","39"],a:3},
+    {n:11,m:2,t:"F=3i+4j. Moment about A(1,3)=10k̂. Moment about B(−2,7) = ?",o:["76","34","24","58"],a:1},
+    {n:12,m:2,t:"Rod AE length 4L. Forces F↑, F↑, 8F↓, F↓ equispaced. Resultant divides AE = ?",o:["8:9 internally","8:9 externally","7:1 internally","1:7 externally"],a:0},
+    {n:13,m:2,t:"Uniform rod AB, AC=AB/2. Forces 50, F(30°), F(30°), 50. F = ?",o:["50√3","50√2","50/√2","50/√3"],a:3},
+    {n:14,m:2,t:"F-S graph: F=1 from 0 to 6, drops to 0 at L. Work=13J. L = ?",o:["6","12","16","20"],a:3},
+    {n:15,m:2,t:"Rod 28 dyne, A rough floor, B smooth wall. R2=14/√3. θ = ?",o:["25°","45°","30°","60°"],a:3},
+    {n:16,m:2,t:"3kg at rest, F=9t² N. Work in first 2 sec = ?",o:["96","144","48","72"],a:0},
+    {n:17,m:2,t:"Helicopter 2 tons, resistance 250 kg.wt/ton, max power 500 hp. Max speed up = ?",o:["54","45","108","205"],a:0},
+    {n:18,m:2,t:"F-t graph: rises to 4 linearly at t=3, constant 4 to t=4. ΔMomentum t=1 to t=4 = ?",o:["2","8","10","12"],a:2},
+    {n:19,m:2,t:"[Essay] Light rod AB 80cm. Supports at C, D. Force 10N↓ at E. Max weight at A without disturbing equilibrium = ?",o:["5 N","10 N","15 N","20 N"],a:0},
+    {n:20,m:2,t:"[Essay] Body up rough incline 5m at 10 m/s, resistance=9W/49. Velocity on return = ?",o:["4 m/s","6 m/s","8 m/s","10 m/s"],a:2}
+  ]},
+  {id:10, title:"Model 10", qs:[
+    {n:1,m:1,t:"S=t³−6t². Motion is decelerated in interval = ?",o:["]0,2[","]4,∞[","]2,4[","]2,4]"],a:2},
+    {n:2,m:1,t:"(2n+3)kg, v₀=2 m/s. F=73N when t = ?",o:["2","3","4","5"],a:1},
+    {n:3,m:1,t:"F=5N, F⃗=3AB⃗. MA=5k+10, MB=3k+14. Distance from A to line of action = ?",o:["2","3","4","5"],a:2},
+    {n:4,m:1,t:"Parallel forces F and 10N. AC=2AB. R×F = ?",o:["50","75","150","100"],a:3},
+    {n:5,m:1,t:"Square diagonal 12cm. Forces 2√3, 2√3 N at 15°. Couple moment = ?",o:["12√3","18","36","24√3"],a:1},
+    {n:6,m:1,t:"Man(2k)kg, lift(5k)kg, upward acceleration a. Ratio pressure/tension = ?",o:["2/5","2/3","2/7","3/7"],a:2},
+    {n:7,m:1,t:"Parallel forces 6,7,8,9N. One is resultant. CD = ?",o:["5","5.5","4","4.5"],a:3},
+    {n:8,m:1,t:"a=2n+k. Average acceleration in [2,4]=−2 cm/s². k = ?",o:["−4","4","−8","8"],a:0},
+    {n:9,m:1,t:"F=10i+5j at A. D midpoint of BC. BA⃗+CA⃗=(4,−6). M_D = ?",o:["80","−80","40","−40"],a:3},
+    {n:10,m:1,t:"Couple: F1=(−3,2) at A(1,1), F2 at B(−1,n). AB is arm. Moment magnitude = ?",o:["3","5","10","13"],a:3},
+    {n:11,m:2,t:"From rest, constant force. Momentum=112 kg.m/s, work=80 kg.wt.m. Velocity = ?",o:["8","152","14","12"],a:2},
+    {n:12,m:2,t:"v=r^(−1/2) m/s. Acceleration = ?",o:["−32","32","−64","64"],a:0},
+    {n:13,m:2,t:"Trapezium right at B. Forces on sides ≡ couple. Magnitude = ?",o:["400","600","1200","2400"],a:2},
+    {n:14,m:2,t:"Rod 40 kg.wt. Man 80 at A. Supports at C(x from A), D(2x from B). Max dist man=y. y/x = ?",o:["6","4","7","8"],a:0},
+    {n:15,m:2,t:"3kg from rest, (2,5)→(11,23) in 3 sec. Work done = ?",o:["260","270","27","2700"],a:1},
+    {n:16,m:2,t:"Rod: B smooth wall, A rough. Friction=7√3, R1=14. θ = ?",o:["15°","30°","45°","60°"],a:1},
+    {n:17,m:2,t:"Car k tons, sin θ=1/200, max v=36 km/h, resist 10 kg.wt/ton, 12 hp. k = ?",o:["3","4","6","8"],a:0},
+    {n:18,m:2,t:"Two masses m1, m2. KE ratio=4:3, pressure on pulley=240 gm.wt. m2 = ?",o:["260","105","140","150"],a:2},
+    {n:19,m:2,t:"[Essay] Right △ at B. AB=6, BC=8 cm. MB=−60, MA=MC=60 N.cm. ||F|| = ?",o:["6 N","8 N","10 N","12 N"],a:2},
+    {n:20,m:2,t:"[Essay] KE=100J at bottom of rough incline. Friction work=20J. PE at top = ?",o:["60 J","80 J","100 J","120 J"],a:1}
+  ]}
+];
+
+const L=["a","b","c","d"];
+const state={};
+EXAMS.forEach(e=>{state[e.id]={chosen:{},submitted:false};});
+
+// Build tabs
+const tabsDiv=document.getElementById("tabs");
+const panelsDiv=document.getElementById("panels");
+
+EXAMS.forEach((ex,idx)=>{
+  const tab=document.createElement("button");
+  tab.className="tab-btn"+(idx===0?" active":"");
+  tab.textContent=ex.title;
+  tab.onclick=()=>switchTab(ex.id);
+  tab.id="tab-"+ex.id;
+  tabsDiv.appendChild(tab);
+
+  const panel=document.createElement("div");
+  panel.className="exam-panel"+(idx===0?" active":"");
+  panel.id="panel-"+ex.id;
+  panel.innerHTML=buildPanel(ex);
+  panelsDiv.appendChild(panel);
+});
+
+function switchTab(id){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".exam-panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  document.getElementById("panel-"+id).classList.add("active");
+}
+
+function buildPanel(ex){
+  let html=`
+  <div class="exam-header">
+    <h2>${ex.title} — Applied Mathematics</h2>
+    <span>Total: 30 marks &nbsp;|&nbsp; 20 questions</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="pf-${ex.id}" style="width:0%"></div></div>
+  <div id="qb-${ex.id}">`;
+
+  ex.qs.forEach((q,i)=>{
+    const mk=q.m===1?"1 mark":"2 marks";
+    html+=`<div class="q-card" id="qc-${ex.id}-${i}">
+      <div class="q-meta"><span>Q${q.n}</span><span>${mk}</span></div>
+      <div class="q-text">${q.t}</div>
+      <div class="options">`;
+    q.o.forEach((op,j)=>{
+      html+=`<button class="opt" id="opt-${ex.id}-${i}-${j}" onclick="pick(${ex.id},${i},${j})">
+        <span class="opt-lbl">${L[j]}</span>${op}
+      </button>`;
+    });
+    html+=`</div></div>`;
+  });
+
+  html+=`</div>
+  <div class="submit-area" id="sa-${ex.id}">
+    <button class="submit-btn" onclick="submitExam(${ex.id})">Confirm Answers ✓</button>
+    <div class="ans-note" id="an-${ex.id}">No answer selected yet</div>
+  </div>
+  <div class="result-box" id="rb-${ex.id}">
+    <div class="score-big" id="rb-score-${ex.id}"></div>
+    <h3 id="rb-title-${ex.id}"></h3>
+    <p id="rb-sub-${ex.id}"></p>
+    <div class="result-btns">
+      <button onclick="resetExam(${ex.id})">Retry ↺</button>
+    </div>
+  </div>`;
+  return html;
+}
+
+function pick(eid,qi,oi){
+  const s=state[eid];
+  if(s.submitted)return;
+  s.chosen[qi]=oi;
+  updateProgress(eid);
+  // Update visual
+  const ex=EXAMS.find(e=>e.id===eid);
+  ex.qs.forEach((_,i)=>{
+    const card=document.getElementById("qc-"+eid+"-"+i);
+    if(s.chosen[i]!==undefined)card.className="q-card selected";
+    ex.qs[i].o.forEach((_,j)=>{
+      const btn=document.getElementById("opt-"+eid+"-"+i+"-"+j);
+      btn.className="opt"+(s.chosen[i]===j?" chosen":"");
+    });
+  });
+}
+
+function updateProgress(eid){
+  const s=state[eid];
+  const ex=EXAMS.find(e=>e.id===eid);
+  const done=Object.keys(s.chosen).length;
+  document.getElementById("pf-"+eid).style.width=(done/ex.qs.length*100)+"%";
+  const el=document.getElementById("an-"+eid);
+  if(done===0)el.textContent="No answer selected yet";
+  else if(done<ex.qs.length)el.textContent="Answered "+done+" of 20";
+  else el.textContent="All answered — ready to confirm!";
+}
+
+function submitExam(eid){
+  const s=state[eid];
+  if(s.submitted)return;
+  if(Object.keys(s.chosen).length===0){alert("Please select at least one answer!");return;}
+  s.submitted=true;
+  document.getElementById("sa-"+eid).style.display="none";
+
+  const ex=EXAMS.find(e=>e.id===eid);
+  let score=0,tot=0;
+  ex.qs.forEach((q,i)=>{
+    tot+=q.m;
+    if(s.chosen[i]===q.a)score+=q.m;
+    const card=document.getElementById("qc-"+eid+"-"+i);
+    card.className="q-card done";
+    q.o.forEach((_,j)=>{
+      const btn=document.getElementById("opt-"+eid+"-"+i+"-"+j);
+      btn.disabled=true;
+      if(j===q.a)btn.className="opt correct";
+      else if(s.chosen[i]===j)btn.className="opt wrong";
+      else btn.className="opt";
+    });
+  });
+
+  const pct=Math.round(score/tot*100);
+  let emoji,msg;
+  if(pct>=85){emoji="Excellent! 🎉";msg="Outstanding performance! Keep it up.";}
+  else if(pct>=70){emoji="Very Good 👍";msg="Good result! Some questions worth reviewing.";}
+  else if(pct>=50){emoji="Pass ✊";msg="Need more revision on some topics.";}
+  else{emoji="Needs Work 📚";msg="Let's review the wrong answers together.";}
+
+  const rb=document.getElementById("rb-"+eid);
+  document.getElementById("rb-score-"+eid).textContent=score+" / "+tot+" ("+pct+"%)";
+  document.getElementById("rb-title-"+eid).textContent=emoji;
+  document.getElementById("rb-sub-"+eid).textContent=msg;
+  rb.style.display="block";
+  rb.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function resetExam(eid){
+  state[eid]={chosen:{},submitted:false};
+  const ex=EXAMS.find(e=>e.id===eid);
+  document.getElementById("panel-"+eid).innerHTML=buildPanel(ex);
+  document.getElementById("rb-"+eid).style.display="none";
+  updateProgress(eid);
+}
+</script>
+</body>
+</html>
